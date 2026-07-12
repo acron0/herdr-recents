@@ -62,6 +62,26 @@ test('run reopens a closed linked worktree', async () => {
   rmSync(dir, { recursive: true, force: true });
 });
 
+test('run returns 1 and logs when the reopen command fails', async () => {
+  const dir = seed([{ ts: 5, checkout_path: '/wt/x', repo_root: '/repo', repo_name: 'r', branch: 'x', is_linked_worktree: true }]);
+  const logs = [];
+  const exec = (cmd, args) => {
+    if (args[0] === 'workspace' && args[1] === 'list') return { status: 0, stdout: '{"result":{"workspaces":[]}}', stderr: '' };
+    return { status: 1, stdout: '', stderr: 'boom' }; // the reopen call itself fails
+  };
+  const rc = await run({
+    env: { HERDR_PLUGIN_CONFIG_DIR: dir },
+    exec,
+    select: (l) => Promise.resolve(l[0]),
+    pathExists: () => true,
+    now: () => 10,
+    log: (m) => logs.push(m),
+  });
+  assert.equal(rc, 1);
+  assert.match(logs.join('\n'), /reopen failed: boom/);
+  rmSync(dir, { recursive: true, force: true });
+});
+
 test('run reports a gone path and does not reopen', async () => {
   const dir = seed([{ ts: 5, checkout_path: '/wt/gone', repo_name: 'r', branch: 'x', is_linked_worktree: true }]);
   const logs = [];

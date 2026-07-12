@@ -21,6 +21,18 @@ test('selectTargetWorkspace matches context worktree checkout_path', () => {
   assert.equal(selectTargetWorkspace(WS, { worktree: { checkout_path: '/a' } }).workspace_id, 'wN');
 });
 
+test('selectTargetWorkspace matches nested ctx.workspace.workspace_id', () => {
+  assert.equal(selectTargetWorkspace(WS, { workspace: { workspace_id: 'wN' } }).workspace_id, 'wN');
+});
+
+test('selectTargetWorkspace matches ctx.worktree.path (path alias)', () => {
+  assert.equal(selectTargetWorkspace(WS, { worktree: { path: '/a' } }).workspace_id, 'wN');
+});
+
+test('selectTargetWorkspace matches top-level ctx.checkout_path', () => {
+  assert.equal(selectTargetWorkspace(WS, { checkout_path: '/a' }).workspace_id, 'wN');
+});
+
 test('selectTargetWorkspace falls back to the focused workspace', () => {
   assert.equal(selectTargetWorkspace(WS, null).workspace_id, 'w1');
   assert.equal(selectTargetWorkspace(WS, { workspace_id: 'missing' }).workspace_id, 'w1');

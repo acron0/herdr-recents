@@ -13,6 +13,18 @@ test('relativeTime buckets seconds/minutes/hours/days/weeks', () => {
   assert.equal(relativeTime(ago(3 * 7 * 86400 * 1000), NOW), '3w');
 });
 
+test('relativeTime bucket boundaries', () => {
+  // the whole sub-minute window reads as "just now" (no "0m")
+  assert.equal(relativeTime(ago(59 * 1000), NOW), 'just now');
+  assert.equal(relativeTime(ago(60 * 1000), NOW), '1m');
+  assert.equal(relativeTime(ago(59 * 60 * 1000), NOW), '59m');
+  assert.equal(relativeTime(ago(60 * 60 * 1000), NOW), '1h');
+  assert.equal(relativeTime(ago(23 * 3600 * 1000), NOW), '23h');
+  assert.equal(relativeTime(ago(24 * 3600 * 1000), NOW), '1d');
+  assert.equal(relativeTime(ago(6 * 86400 * 1000), NOW), '6d');
+  assert.equal(relativeTime(ago(7 * 86400 * 1000), NOW), '1w');
+});
+
 test('formatLine shows repo, branch, time and markers', () => {
   const e = { repo_name: 'backend', branch: 'feature-x', ts: ago(120000), is_linked_worktree: true, checkout_path: '/wt' };
   const line = formatLine(e, { open: true, gone: false, now: NOW });
