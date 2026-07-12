@@ -23,6 +23,17 @@ test('readLines returns [] when the file is absent', () => {
   rmSync(dir, { recursive: true, force: true });
 });
 
+test('readLines propagates non-ENOENT read errors', () => {
+  const fs = {
+    readFileSync() {
+      const e = new Error('denied');
+      e.code = 'EACCES';
+      throw e;
+    },
+  };
+  assert.throws(() => readLines('/cfg', fs), /denied/);
+});
+
 test('compact dedups by checkout_path keeping the newest, sorted desc', () => {
   const lines = [
     JSON.stringify({ ts: 10, checkout_path: '/a', branch: 'old' }),
