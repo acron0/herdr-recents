@@ -1,0 +1,50 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { relativeTime, formatLine, formatList, lineToEntry } from '../lib/format.js';
+
+const NOW = 1_000_000_000_000;
+const ago = (ms) => NOW - ms;
+
+test('relativeTime buckets seconds/minutes/hours/days/weeks', () => {
+  assert.equal(relativeTime(ago(10 * 1000), NOW), 'just now');
+  assert.equal(relativeTime(ago(5 * 60 * 1000), NOW), '5m');
+  assert.equal(relativeTime(ago(3 * 3600 * 1000), NOW), '3h');
+  assert.equal(relativeTime(ago(2 * 86400 * 1000), NOW), '2d');
+  assert.equal(relativeTime(ago(3 * 7 * 86400 * 1000), NOW), '3w');
+});
+
+test('formatLine shows repo, branch, time and markers', () => {
+  const e = { repo_name: 'backend', branch: 'feature-x', ts: ago(120000), is_linked_worktree: true, checkout_path: '/wt' };
+  const line = formatLine(e, { open: true, gone: false, now: NOW });
+  assert.match(line, /backend/);
+  assert.match(line, /feature-x/);
+  assert.match(line, /2m/);
+  assert.match(line, /~wt/);
+  assert.match(line, /\(open\)/);
+  assert.doesNotMatch(line, /\(gone\)/);
+});
+
+test('formatLine falls back to label then ? for the branch column', () => {
+  assert.match(formatLine({ repo_name: 'r', label: 'lbl', ts: NOW }, { now: NOW }), /lbl/);
+  assert.match(formatLine({ ts: NOW }, { now: NOW }), /\?/);
+});
+
+test('formatList prefixes a hidden index and lineToEntry maps it back', () => {
+  const entries = [
+    { repo_name: 'a', branch: 'm', ts: NOW, checkout_path: '/a' },
+    { repo_name: 'b', branch: 'm', ts: NOW, checkout_path: '/b' },
+  ];
+  const lines = formatList(entries, { openPaths: new Set(['/a']), pathExists: () => true, now: NOW });
+  assert.equal(lines.length, 2);
+  assert.match(lines[0], /^0\t/);
+  assert.match(lines[1], /^1\t/);
+  assert.equal(lineToEntry(lines[1], entries).checkout_path, '/b');
+});
+
+test('formatList marks gone paths and lineToEntry rejects junk', () => {
+  const entries = [{ repo_name: 'a', branch: 'm', ts: NOW, checkout_path: '/gone' }];
+  const lines = formatList(entries, { pathExists: () => false, now: NOW });
+  assert.match(lines[0], /\(gone\)/);
+  assert.equal(lineToEntry('no-tab-here', entries), null);
+  assert.equal(lineToEntry('9\tx', entries), null);
+});
