@@ -1,0 +1,34 @@
+id = "tdi.recents"
+name = "Recents"
+version = "0.1.0"
+min_herdr_version = "0.7.0"
+description = "History of recently touched workspaces and worktrees; reopen from a picker"
+platforms = ["linux", "macos"]
+
+[[actions]]
+id = "open"
+title = "Recent workspaces & worktrees"
+contexts = ["workspace", "tab", "pane"]
+command = ["node", "bin/open.js"]
+
+[[panes]]
+id = "picker"
+title = "Recent workspaces & worktrees"
+placement = "overlay"
+command = ["node", "bin/picker.js"]
+
+[[events]]
+on = "workspace.created"
+command = ["node", "bin/record.js"]
+
+[[events]]
+on = "workspace.focused"
+command = ["node", "bin/record.js"]
+
+[[events]]
+on = "worktree.created"
+command = ["node", "bin/record.js"]
+
+[[events]]
+on = "worktree.opened"
+command = ["node", "bin/record.js"]

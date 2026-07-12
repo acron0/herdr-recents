@@ -1,0 +1,10 @@
+{
+  "name": "herdr-recents",
+  "version": "0.1.0",
+  "description": "History of recently touched workspaces and worktrees, reopenable from a picker",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test"
+  }
+}
