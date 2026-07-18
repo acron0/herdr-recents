@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 import { spawnSync } from 'node:child_process';
-import { openPickerArgs, swapDirectionFor, parsePaneId, readPlacement } from '../lib/pane.js';
+import { openPickerArgs, swapDirectionFor, parsePaneId, readPlacement, readPopupSize } from '../lib/pane.js';
 
 const herdr = process.env.HERDR_BIN_PATH || 'herdr';
 const placement = readPlacement(process.env.HERDR_PLUGIN_CONFIG_DIR);
+const size = readPopupSize(process.env.HERDR_PLUGIN_CONFIG_DIR); // only used when placement is "popup"
 
-const res = spawnSync(herdr, openPickerArgs(process.env.HERDR_PLUGIN_ID, placement), { encoding: 'utf8' });
+const res = spawnSync(herdr, openPickerArgs(process.env.HERDR_PLUGIN_ID, placement, size), { encoding: 'utf8' });
 if (res.stdout) process.stdout.write(res.stdout);
 if (res.stderr) process.stderr.write(res.stderr);
 

@@ -1,5 +1,7 @@
 {
   "placement": "overlay",
   "fzfLayout": "down",
-  "maxEntries": 0
+  "maxEntries": 0,
+  "popupWidth": "80%",
+  "popupHeight": "70%"
 }

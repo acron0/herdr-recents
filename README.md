@@ -41,13 +41,22 @@ a workspace or open a worktree; nothing to run.
 {
   "placement": "overlay",
   "fzfLayout": "down",
-  "maxEntries": 0
+  "maxEntries": 0,
+  "popupWidth": "80%",
+  "popupHeight": "70%"
 }
 ```
 
-- `placement` — `overlay` (default), `right`, `left`, `top`, or `down`.
+- `placement` — `overlay` (default), `popup`, `right`, `left`, `top`, or `down`.
 - `fzfLayout` — `down` (default) or `top`.
 - `maxEntries` — cap the number of entries shown; `0` means unlimited.
+- `popupWidth` / `popupHeight` — size of the `popup` placement, as a percentage
+  (`"80%"`) or a terminal-cell count (`120`). Only used when `placement` is
+  `popup`. Defaults `80%` × `70%`.
+
+`popup` opens the picker as a centered floating window that doesn't disturb your
+pane layout — it requires **herdr ≥ 0.7.4** (older servers reject it; the plugin
+still works with the other placements).
 
 ## Develop
 
