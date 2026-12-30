@@ -80,3 +80,11 @@ test('formatList shows each status in its herdr colour, blank otherwise, columns
     assert.equal(text.replace(/\x1b\[[\d;]*m/g, '').indexOf('a'), 2);
   });
 });
+
+test('formatLine keeps (open) and (gone) aligned with or without ~wt', () => {
+  const at = (is_linked_worktree, state, mark) =>
+    formatLine({ repo_name: 'a', branch: 'm', ts: NOW, is_linked_worktree }, { ...state, now: NOW }).indexOf(mark);
+  assert.ok(at(true, { open: true }, '(open)') > 0);
+  assert.equal(at(false, { open: true }, '(open)'), at(true, { open: true }, '(open)'));
+  assert.equal(at(false, { gone: true }, '(gone)'), at(true, { gone: true }, '(gone)'));
+});
