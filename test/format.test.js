@@ -105,6 +105,15 @@ test('formatList prefers the live workspace name over the recorded one', () => {
   assert.match(formatList(entries, { now: NOW })[0], /old/);
 });
 
+test('formatLine greys out the whole text of gone rows only, keeping the dot colour', () => {
+  const e = { repo_name: 'r', branch: 'br', ts: NOW };
+  const grey = '\x1b[38;2;108;112;134m';
+  assert.match(formatLine(e, { gone: true, now: NOW }), /^  \x1b\[38;2;108;112;134mbr [^\x1b]*\(gone\)\x1b\[0m$/);
+  const both = formatLine(e, { open: true, gone: true, status: 'blocked', now: NOW });
+  assert.ok(both.startsWith(`\x1b[38;2;243;139;168m●\x1b[0m ${grey}br`));
+  assert.ok(!formatLine(e, { open: true, now: NOW }).includes(grey));
+});
+
 test('formatLine keeps (open) and (gone) aligned with or without ~wt', () => {
   const at = (is_linked_worktree, state, mark) =>
     formatLine({ repo_name: 'a', branch: 'm', ts: NOW, is_linked_worktree }, { ...state, now: NOW }).indexOf(mark);
