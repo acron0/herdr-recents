@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { agentTitle } from '../lib/herdr.js';
 import { run } from '../lib/run.js';
 
 function seed(entries) {
@@ -117,6 +118,15 @@ test('run reports cancellation when nothing is selected', async () => {
   assert.equal(rc, 0);
   assert.match(logs.join('\n'), /cancelled/);
   rmSync(dir, { recursive: true, force: true });
+});
+
+test('agentTitle drops omp state marks and icons but keeps the text', () => {
+  const title = (t) => agentTitle({ workspace_id: 'w' }, [{ workspace_id: 'w', terminal_title_stripped: t }]);
+  for (const mark of [' >', ' !', ' :', ':', ' ⣄', ' |', ' -', ' /', ' \\']) {
+    assert.equal(title(`π${mark} 🗂️ CONFIG: find it`), 'CONFIG: find it', mark);
+  }
+  assert.equal(title('#12 - fix > it'), '#12 - fix > it');
+  assert.equal(title('π >'), '');
 });
 
 test('run shows the title of the agent behind the workspace status', async () => {

@@ -36,6 +36,17 @@ test('formatLine shows repo, branch, time and markers', () => {
   assert.doesNotMatch(line, /\(gone\)/);
 });
 
+test('formatLine pads and cuts by terminal cells, not string length', () => {
+  const head = (title) => formatLine({ repo_name: 'REPO', branch: 'b', ts: NOW }, { title, now: NOW }).split('REPO')[0];
+  const plain = head('').length;
+  // each wide glyph is two cells; compare after swapping it for two ASCII ones
+  const cells = (title, glyph) => head(title).replaceAll(glyph, 'xx').length;
+  assert.equal(cells('fix 🗂️ it', '🗂️'), plain);
+  assert.equal(cells('fix 🚀 it', '🚀'), plain);
+  assert.equal(cells('日'.repeat(40), '日'), plain);
+  assert.equal(cells(`x${'🗂️'.repeat(40)}`, '🗂️'), plain);
+});
+
 test('formatLine orders branch, title, repo, workspace', () => {
   const e = { repo_name: 'r', label: 'lbl', branch: 'br', ts: NOW };
   assert.match(formatLine(e, { title: 'fix it', now: NOW }), /^ +br +fix it +r +lbl +just now$/);
