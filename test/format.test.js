@@ -36,11 +36,13 @@ test('formatLine shows repo, branch, time and markers', () => {
   assert.doesNotMatch(line, /\(gone\)/);
 });
 
+test('formatLine orders branch, title, repo, workspace', () => {
+  const e = { repo_name: 'r', label: 'lbl', branch: 'br', ts: NOW };
+  assert.match(formatLine(e, { title: 'fix it', now: NOW }), /^ +br +fix it +r +lbl +just now$/);
+});
+
 test('formatLine names the workspace, falling back to branch then ?', () => {
-  const both = formatLine({ repo_name: 'r', label: 'lbl', branch: 'br', ts: NOW }, { now: NOW });
-  assert.match(both, /lbl/);
-  assert.doesNotMatch(both, /br/);
-  assert.match(formatLine({ repo_name: 'r', branch: 'br', ts: NOW }, { now: NOW }), /br/);
+  assert.match(formatLine({ repo_name: 'r', branch: 'br', ts: NOW }, { now: NOW }), /br +r +br +just now$/);
   assert.match(formatLine({ ts: NOW }, { now: NOW }), /\?/);
 });
 
@@ -73,7 +75,7 @@ test('formatList shows each status in its herdr colour, blank otherwise, columns
     unknown: ['108;112;134', '·'],
   };
   const statuses = [...Object.keys(dots), undefined];
-  const entries = statuses.map((_, i) => ({ repo_name: 'a', branch: 'm', ts: NOW, checkout_path: `/${i}` }));
+  const entries = statuses.map((_, i) => ({ repo_name: 'r', branch: 'a', ts: NOW, checkout_path: `/${i}` }));
   const workspaceByPath = new Map(statuses.flatMap((s, i) => (s ? [[`/${i}`, { agent_status: s }]] : [])));
   const lines = formatList(entries, { workspaceByPath, now: NOW });
   statuses.forEach((s, i) => {
