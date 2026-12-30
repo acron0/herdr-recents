@@ -31,7 +31,7 @@ newest first: `[●] repo  branch  when  [~wt] [(open)] [(gone)]`. Type to filte
 (e.g. a repo name narrows to just its worktrees). Select to reopen.
 
 Open workspaces with an agent show herdr's status dot in front of the repo: red
-blocked, yellow working, teal done, green idle. No dot means the workspace is
+blocked, yellow working, teal done, hollow green idle. No dot means the workspace is
 closed or herdr reports no known agent status. Dots are a snapshot from when the
 picker opened, in herdr's default theme colours.
 

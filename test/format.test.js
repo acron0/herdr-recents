@@ -69,7 +69,7 @@ test('formatList shows each status in its herdr colour, blank otherwise, columns
   const lines = formatList(entries, { statusByPath, now: NOW });
   statuses.forEach((s, i) => {
     const text = lines[i].slice(lines[i].indexOf('\t') + 1);
-    if (rgb[s]) assert.ok(text.startsWith(`\x1b[38;2;${rgb[s]}m●\x1b[0m a`), s);
+    if (rgb[s]) assert.ok(text.startsWith(`\x1b[38;2;${rgb[s]}m${s === 'idle' ? '○' : '●'}\x1b[0m a`), s);
     else assert.ok(text.startsWith('  a'), String(s));
     assert.equal(text.replace(/\x1b\[[\d;]*m/g, '').indexOf('a'), 2);
   });
