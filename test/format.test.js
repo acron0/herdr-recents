@@ -60,3 +60,17 @@ test('formatList marks gone paths and lineToEntry rejects junk', () => {
   assert.equal(lineToEntry('no-tab-here', entries), null);
   assert.equal(lineToEntry('9\tx', entries), null);
 });
+
+test('formatList shows each status in its herdr colour, blank otherwise, columns aligned', () => {
+  const rgb = { blocked: '243;139;168', working: '249;226;175', done: '148;226;213', idle: '166;227;161' };
+  const statuses = [...Object.keys(rgb), 'unknown', undefined];
+  const entries = statuses.map((_, i) => ({ repo_name: 'a', branch: 'm', ts: NOW, checkout_path: `/${i}` }));
+  const statusByPath = new Map(statuses.map((s, i) => [`/${i}`, s]));
+  const lines = formatList(entries, { statusByPath, now: NOW });
+  statuses.forEach((s, i) => {
+    const text = lines[i].slice(lines[i].indexOf('\t') + 1);
+    if (rgb[s]) assert.ok(text.startsWith(`\x1b[38;2;${rgb[s]}m●\x1b[0m a`), s);
+    else assert.ok(text.startsWith('  a'), String(s));
+    assert.equal(text.replace(/\x1b\[[\d;]*m/g, '').indexOf('a'), 2);
+  });
+});

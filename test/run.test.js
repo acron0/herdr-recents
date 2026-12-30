@@ -118,3 +118,23 @@ test('run reports cancellation when nothing is selected', async () => {
   assert.match(logs.join('\n'), /cancelled/);
   rmSync(dir, { recursive: true, force: true });
 });
+
+test('run passes the live agent status of an open workspace to the picker', async () => {
+  const dir = seed([
+    { ts: 6, checkout_path: '/a', repo_name: 'a', branch: 'm' },
+    { ts: 5, checkout_path: '/closed', repo_name: 'c', branch: 'm' },
+  ]);
+  const stdout = JSON.stringify({ result: { workspaces: [{ workspace_id: 'w1', agent_status: 'blocked', worktree: { checkout_path: '/a' } }] } });
+  let shown;
+  await run({
+    env: { HERDR_PLUGIN_CONFIG_DIR: dir },
+    exec: () => ({ status: 0, stdout, stderr: '' }),
+    select: (lines) => { shown = lines; return Promise.resolve(null); },
+    pathExists: () => true,
+    now: () => 10,
+    log: () => {},
+  });
+  assert.match(shown[0], /●/);
+  assert.doesNotMatch(shown[1], /●/);
+  rmSync(dir, { recursive: true, force: true });
+});
