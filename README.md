@@ -30,10 +30,10 @@ it from the plugin action menu. A picker lists everything you have touched,
 newest first: `[●] repo  branch  when  [~wt] [(open)] [(gone)]`. Type to filter
 (e.g. a repo name narrows to just its worktrees). Select to reopen.
 
-Open workspaces with an agent show herdr's status dot in front of the repo: red
-blocked, yellow working, teal done, hollow green idle. No dot means the workspace is
-closed or herdr reports no known agent status. Dots are a snapshot from when the
-picker opened, in herdr's default theme colours.
+Open workspaces show herdr's agent status dot in front of the repo: red blocked,
+yellow working, teal done, hollow green idle, and a small grey dot when the status
+is unknown. Closed workspaces have no dot. Dots are a snapshot from when the picker
+opened, in herdr's default theme colours.
 
 History is captured automatically in the background whenever you create or focus
 a workspace or open a worktree; nothing to run.
