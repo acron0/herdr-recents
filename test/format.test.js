@@ -36,8 +36,11 @@ test('formatLine shows repo, branch, time and markers', () => {
   assert.doesNotMatch(line, /\(gone\)/);
 });
 
-test('formatLine falls back to label then ? for the branch column', () => {
-  assert.match(formatLine({ repo_name: 'r', label: 'lbl', ts: NOW }, { now: NOW }), /lbl/);
+test('formatLine names the workspace, falling back to branch then ?', () => {
+  const both = formatLine({ repo_name: 'r', label: 'lbl', branch: 'br', ts: NOW }, { now: NOW });
+  assert.match(both, /lbl/);
+  assert.doesNotMatch(both, /br/);
+  assert.match(formatLine({ repo_name: 'r', branch: 'br', ts: NOW }, { now: NOW }), /br/);
   assert.match(formatLine({ ts: NOW }, { now: NOW }), /\?/);
 });
 
@@ -46,7 +49,7 @@ test('formatList prefixes a hidden index and lineToEntry maps it back', () => {
     { repo_name: 'a', branch: 'm', ts: NOW, checkout_path: '/a' },
     { repo_name: 'b', branch: 'm', ts: NOW, checkout_path: '/b' },
   ];
-  const lines = formatList(entries, { openPaths: new Set(['/a']), pathExists: () => true, now: NOW });
+  const lines = formatList(entries, { workspaceByPath: new Map([['/a', {}]]), pathExists: () => true, now: NOW });
   assert.equal(lines.length, 2);
   assert.match(lines[0], /^0\t/);
   assert.match(lines[1], /^1\t/);
@@ -71,14 +74,22 @@ test('formatList shows each status in its herdr colour, blank otherwise, columns
   };
   const statuses = [...Object.keys(dots), undefined];
   const entries = statuses.map((_, i) => ({ repo_name: 'a', branch: 'm', ts: NOW, checkout_path: `/${i}` }));
-  const statusByPath = new Map(statuses.map((s, i) => [`/${i}`, s]));
-  const lines = formatList(entries, { statusByPath, now: NOW });
+  const workspaceByPath = new Map(statuses.flatMap((s, i) => (s ? [[`/${i}`, { agent_status: s }]] : [])));
+  const lines = formatList(entries, { workspaceByPath, now: NOW });
   statuses.forEach((s, i) => {
     const text = lines[i].slice(lines[i].indexOf('\t') + 1);
     if (dots[s]) assert.ok(text.startsWith(`\x1b[38;2;${dots[s][0]}m${dots[s][1]}\x1b[0m a`), s);
     else assert.ok(text.startsWith('  a'), String(s));
     assert.equal(text.replace(/\x1b\[[\d;]*m/g, '').indexOf('a'), 2);
   });
+});
+
+test('formatList prefers the live workspace name over the recorded one', () => {
+  const entries = [{ repo_name: 'r', label: 'old', branch: 'br', ts: NOW, checkout_path: '/a' }];
+  const [line] = formatList(entries, { workspaceByPath: new Map([['/a', { label: 'renamed' }]]), now: NOW });
+  assert.match(line, /renamed/);
+  assert.doesNotMatch(line, /old/);
+  assert.match(formatList(entries, { now: NOW })[0], /old/);
 });
 
 test('formatLine keeps (open) and (gone) aligned with or without ~wt', () => {
